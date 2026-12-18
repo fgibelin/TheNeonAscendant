@@ -4,8 +4,21 @@ Open [index.html](index.html) in a modern browser to play. The game runs offline
 
 Select **Start Game** or press **Enter**. Steer with **WASD**, the **arrow keys**, or by dragging with a finger or mouse. Drag anywhere on the field; your ship moves relative to the drag so you can keep it in sight. It fires automatically.
 
-Destroy incoming ships, dodge pink shots, and face a commander every third wave. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
+Destroy incoming ships and dodge pink shots. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
 
-Catch **gold lightning bolts** for faster fire and an extra shot per volley. Your single shot becomes twin beams, then a widening three-, four-, and five-shot spread. At level 5, each bolt restores one missing life or gives 500 points at full health.
+## Levels
+
+Each level has two waves of fighters and a commander on wave 3. Defeat the commander to advance with your score, remaining lives, and both weapon upgrades. After the third level, the routes repeat with tougher enemies.
+
+1. **Solar Vale** - Dodge aimed fire from swaying fighters and the commander's wide volleys.
+2. **Frost Spires** - Fighters cross the ice canyon from opposite sides. Watch for the commander's dives and narrow bursts.
+3. **Ember Rift** - Ships surge forward and scatter shots. Slip through gaps in the commander's rotating rings.
+
+## Weapon bonuses
+
+- **Gold lightning diamonds** speed up the gun and add a shot per volley, from a single beam through twin beams to a five-shot spread. At gun rank 5, each bolt restores one missing life or gives 500 points at full health.
+- **Green rocket circles** add automatic guided rockets alongside the gun. Each rocket tracks a moving enemy or commander and hits as hard as four gun shots. A second and third pickup increase the launch rate. Further pickups give 500 points each.
+
+The two meters below the playfield show your weapon ranks. A new run starts with the single gun and no rockets.
 
 Use **P** or **Esc** to pause and resume, **M** for sound, and **Play Again** after game over. Choose **Title Screen** while paused to end a run early. Your best score is saved after game over when browser storage is available.
