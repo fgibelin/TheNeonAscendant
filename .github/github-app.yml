@@ -1,0 +1,3 @@
+scripts:
+  - name: Start Game
+    command: open "${COPILOT_WORKSPACE_PATH:-.}/index.html"
