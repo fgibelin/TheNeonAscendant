@@ -31,6 +31,8 @@ Beat the Void Crown commander on level 10 to earn **Circuit Clear** after 42 wav
 
 ## Weapon bonuses
 
+The first kill drops a gold bolt. Every five kills after that, pickups alternate between green rockets and gold bolts. Commanders always drop a pickup, even between scheduled drops.
+
 - **Gold lightning diamonds** speed up the gun and add a shot per volley, from a single beam through twin beams to a five-shot spread. At gun rank 5, each bolt restores one missing life or gives 500 points at full health.
 - **Green rocket circles** add automatic guided rockets alongside the gun. Green brackets briefly mark a new target. Rockets launch from alternating wings, accelerate into turns, and find a new target if the first one disappears. Each hit deals the damage of four gun shots. A second and third pickup increase the launch rate. Further pickups give 500 points each.
 

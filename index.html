@@ -1096,8 +1096,8 @@ function hitEnemy(e,shot) {
   burst(e.x,e.y,stage.ink.f,e.boss ? 70 : 18,shot);
   burst(e.x,e.y,stage.ink.h,8,shot);
   tone(145,38,.21,.038,'sawtooth');
-  const rocket = kills%5===2;
-  if (rocket || kills%5===1 || e.boss) drops.push({x:e.x,y:Math.max(16,e.y),rocket});
+  const rocket = kills%10===6;
+  if (rocket || kills%10===1 || e.boss) drops.push({x:e.x,y:Math.max(16,e.y),rocket});
   if (e.boss) {
     hazards.length = 0;
     if (!reduced.matches) ripple = {x:e.x,y:e.y,age:0};
