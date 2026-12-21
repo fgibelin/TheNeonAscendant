@@ -12,11 +12,22 @@ Destroy incoming ships and dodge enemy fire. Three hits end the run. The cyan ri
 
 ## Levels
 
-Each level has two waves of fighters and a commander on wave 3. Defeat the commander to advance with your score, remaining lives, and both weapon upgrades. Your first Ember Rift victory earns **Circuit Clear**. Play continues automatically into **Encore 1**, where the routes repeat with tougher enemies. Each subsequent circuit increases the Encore number.
+Levels 1–4 have three waves each. From level 5 onward, each level has five waves. The commander always appears in the last wave. Defeat it to advance with your score, remaining lives, and both weapon upgrades. Each level brings faster ships, quicker and more frequent shots, and tougher hulls.
+
+Starting at level 5, watch both sides for mirrored pairs in wave 3. In wave 4, two scouts flank each heavy ship.
+
+Beat the Void Crown commander on level 10 to earn **Circuit Clear** after 42 waves. Play continues automatically into **Encore 1** at level 11, where the ten biomes repeat with tougher enemies and five waves per level. Each subsequent circuit increases the Encore number.
 
 1. **Solar Vale** - On your first visit, watch for the gold arrow, sidestep the aimed sunburst, then return to the center for the first gun pickup. Look for gaps between paired fighters' staggered volleys in wave 2. On every visit the commander opens with wide fans. When its health bar turns gold and shows **II**, a hull arrow points toward the heavier side of the next fan. It alternates left and right.
 2. **Frost Spires** - Crystal fighters cross the canyon from opposite sides. Their violet-edged ice shards start slowly, then accelerate. Watch for the diving commander's narrow bursts.
 3. **Ember Rift** - Lava-veined ships surge forward and scatter curving fireballs. Follow the gaps in the horned commander's rotating rings.
+4. **Jade Canopy** - Moth ships emerge from the rainforest. Watch the commander's fan swing from side to side.
+5. **Amber Dunes** - Above the desert pyramids, the commander alternates left and right volleys.
+6. **Tidal Reef** - Thread the gaps in the wide, slow sweep of the commander's fan over the coral.
+7. **Spore Fen** - Among glowing mushrooms, the commander fires in a repeating left, center, right pattern.
+8. **Storm Belt** - Every other volley in the thunderclouds aims straight at you.
+9. **Iron City** - Over the neon rooftops, the commander sweeps across five angles before resetting.
+10. **Void Crown** - At the edge of a black hole, the final commander alternates rotating rings with aimed fans.
 
 ## Weapon bonuses
 

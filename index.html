@@ -180,7 +180,7 @@
     <div id="guide" class="guide">
       <p><strong>Move</strong> with arrows, WASD or drag. Fire is automatic. Hold <strong>Shift</strong> to slow down and see your hitbox.</p>
       <p><strong>Dodge</strong> ships and bright shots. Three hits end your run. Solar arrows warn of aimed fire and show which way the commander's fan will lean.</p>
-      <p>Beat the commander on wave 3 to advance with your upgrades. Clear all three levels for <strong>Encore</strong>.</p>
+      <p>Beat the commander on wave 3 (wave 5 from level 5 onward) to advance with your upgrades. Clear all 10 levels for <strong>Encore</strong>.</p>
       <p><b>Gold bolts</b> add shots and speed up your gun. At gun rank 5, they restore a life or give extra points.</p>
       <p><b class="rockets">Green rockets</b> add homing fire. Brackets mark targets. Collect three for max speed, then earn points.</p>
       <p><strong>P / Esc</strong> pauses or resumes. <strong>M</strong> toggles sound.</p>
@@ -206,8 +206,8 @@ const keys = new Set();
 let width, height, scale, left, topEdge, density, logo, stars;
 let mode = 'title', clock = 0, lastFrame = 0, drag = null;
 let player, enemies, shots, hazards, drops, particles, notices, impacts, ripple;
-let score, wave, elapsed, nextSpawn, spawned, kills, intermission;
-let level, stage, intro, encore;
+let score, wave, waveSize, elapsed, nextSpawn, spawned, kills, intermission;
+let level, waveInLevel, stage, intro, encore, pressure;
 let best = 0, sound = true, audio;
 let alwaysShowHitbox = false;
 try {
@@ -472,11 +472,8 @@ const shipArt = [
   'cbbbcwwbbpw','wbccwwbbppwc','wbcbwwbppwwcb','cbbwwbbwwwccbb',
   'bdcwbbwwccbbbd','bdcbbccbbdd  d',' dd bbdd','    cc'
 ];
-// Each fleet shares its hull shading (d/a/b), highlights (h) and weapon glow (f).
-const stages = [
-  {
-    name:'SOLAR VALE', color:cyan, sky:'#080620', light:'#481579', filter:'none',
-    ink:{d:'#44105f',a:'#a81967',b:'#ff614e',h:'#ffdb70',f:pink,w:'#fffbd9'},
+const fleets = {
+  solar:{
     scout:[
       '       h','      hb','b    hbf','hb  hbfa','ffbbffad','aaffaad',
       'whdaabbh','hbdafad','fad  f','bd'
@@ -492,9 +489,7 @@ const stages = [
       'daf b   b',' f  h'
     ]
   },
-  {
-    name:'FROST SPIRES', color:'#80dcff', sky:'#03152b', light:'#096591', filter:'hue-rotate(-80deg)',
-    ink:{d:'#251865',a:'#4652cf',b:'#65b9ff',h:'#c1faff',f:'#ce69ff',w:'#ffffff'},
+  frost:{
     scout:[
       '   h','  hb','  ba  h','hhad hb','bbadhba','aabbbad','fwdahb',
       'wfd ab','hba  a','hb','b','h'
@@ -510,9 +505,7 @@ const stages = [
       'hb    h  h','ba','h'
     ]
   },
-  {
-    name:'EMBER RIFT', color:'#ff985e', sky:'#20081e', light:'#9d2d24', filter:'hue-rotate(65deg)',
-    ink:{d:'#260f2e',a:'#73314b',b:'#ed4232',h:'#ffdb54',f:'#ff812b',w:'#fffbd7'},
+  ember:{
     scout:[
       '     b','b    fb','ab  baf','daabaaab','fbdaafad','hfdafdda',
       'wfdba ab','hbdad  f','bad b  h',' d  f'
@@ -527,6 +520,75 @@ const stages = [
       'wwhfdafddbdafda','hhfbdaafd daadb','ffbdaabda  adb','dddaab b   ab',
       'bffbd  f   bf',' aa   f    h','      h'
     ]
+  },
+  moth:{
+    scout:[
+      '      hh','  b  hba','b ba baa','abbabhbd','bfdaaad','wfdbhd',
+      'hbbdab','bad bha','ba   hb','h     h'
+    ],
+    wing:[
+      '        hh','  h   hhba','  b  hbbad','bbbbbaafad','ahbdaffhd',
+      'ffadhhbd','wwfbaad','hbbaabhh','ba ddfabb','h    dhab','        h'
+    ],
+    boss:[
+      'h            h','b   h      hhb','ab  b    hhbad','dbb ab  hbaabd',
+      'aabbbahhbaffad','hhbdaabbafwhad','ffdaadffbhhad','wwfhbdahbaad',
+      'hhfbbaadddhh','bbadhbfdaabbba','aad abhadffaad','bd   bbadahbd',
+      'h    ad  bbah','     h     hb','            h'
+    ]
+  }
+};
+// Each fleet shares its hull shading (d/a/b), highlights (h) and weapon glow (f).
+const stages = [
+  {
+    name:'SOLAR VALE', color:cyan, sky:'#080620', light:'#481579', filter:'none',
+    ink:{d:'#44105f',a:'#a81967',b:'#ff614e',h:'#ffdb70',f:pink,w:'#fffbd9'},
+    ...fleets.solar, scenery:time => canyon(time,false)
+  },
+  {
+    name:'FROST SPIRES', color:'#80dcff', sky:'#03152b', light:'#096591', filter:'hue-rotate(-80deg)',
+    ink:{d:'#251865',a:'#4652cf',b:'#65b9ff',h:'#c1faff',f:'#ce69ff',w:'#ffffff'},
+    ...fleets.frost, scenery:time => canyon(time,true)
+  },
+  {
+    name:'EMBER RIFT', color:'#ff985e', sky:'#20081e', light:'#9d2d24', filter:'hue-rotate(65deg)',
+    ink:{d:'#260f2e',a:'#73314b',b:'#ed4232',h:'#ffdb54',f:'#ff812b',w:'#fffbd7'},
+    ...fleets.ember, scenery:volcanicSky, ringEvery:1
+  },
+  {
+    name:'JADE CANOPY', color:'#70ffab', sky:'#031c1b', light:'#118052', filter:'hue-rotate(170deg)',
+    ink:{d:'#102b42',a:'#087964',b:'#43e495',h:'#efff88',f:'#ff558a',w:'#fff9dd'},
+    ...fleets.moth, scenery:canopy, sweep:e => .48*Math.sin(e.age*2)
+  },
+  {
+    name:'AMBER DUNES', color:gold, sky:'#241021', light:'#ad5923', filter:'hue-rotate(88deg)',
+    ink:{d:'#531637',a:'#b44031',b:'#ffac38',h:'#fff2a3',f:'#ff4870',w:'#fff8d4'},
+    ...fleets.solar, scenery:dunes, sweep:e => e.fans%2 ? .32 : -.32
+  },
+  {
+    name:'TIDAL REEF', color:'#57efff', sky:'#021832', light:'#007e9d', filter:'hue-rotate(-115deg)',
+    ink:{d:'#241456',a:'#7152db',b:'#64e8ee',h:'#fffab2',f:'#ff786e',w:'#ffffff'},
+    ...fleets.frost, scenery:reef, sweep:e => .65*Math.sin(e.age*1.2)
+  },
+  {
+    name:'SPORE FEN', color:'#ed98ff', sky:'#190925', light:'#762689', filter:'hue-rotate(-32deg)',
+    ink:{d:'#311157',a:'#9727ac',b:'#ff83ce',h:'#fff1fc',f:'#ffbb46',w:'#fffcef'},
+    ...fleets.moth, scenery:fen, sweep:e => (e.fans%3-1)*.45
+  },
+  {
+    name:'STORM BELT', color:'#adbaff', sky:'#080f2b', light:'#394fbd', filter:'hue-rotate(-65deg)',
+    ink:{d:'#202050',a:'#494acf',b:'#a1aeff',h:'#edfbff',f:'#ffbc32',w:'#ffffee'},
+    ...fleets.ember, scenery:storm, sweep:e => e.fans%2 ? 0 : .6*Math.cos(e.age*3)
+  },
+  {
+    name:'IRON CITY', color:'#ff83ac', sky:'#190e20', light:'#ae2255', filter:'hue-rotate(26deg)',
+    ink:{d:'#2c1449',a:'#804582',b:'#ff476d',h:'#ffe2cd',f:'#ffc348',w:'#ffffef'},
+    ...fleets.solar, scenery:city, sweep:e => (e.fans%5-2)*.23
+  },
+  {
+    name:'VOID CROWN', color:'#cbadff', sky:'#090520', light:'#5523bc', filter:'hue-rotate(-48deg)',
+    ink:{d:'#2c1161',a:'#7127da',b:'#bd8aff',h:'#fff6b5',f:'#ff529f',w:'#ffffff'},
+    ...fleets.moth, scenery:voidSky, ringEvery:2
   }
 ];
 const ink = {w:'#ffffff',c:'#56ffff',b:'#2874ff',d:'#171152',v:'#8128e3',p:'#ff44cd'};
@@ -672,7 +734,8 @@ function start() {
     rockets:0,rocketCooldown:0,launcher:1,bank:0};
   enemies = []; shots = []; hazards = []; drops = []; particles = []; notices = [];
   impacts = []; ripple = null;
-  score = elapsed = kills = wave = 0;
+  score = elapsed = kills = wave = waveInLevel = 0;
+  level = 1;
   beginWave();
 }
 
@@ -681,19 +744,35 @@ function notice(text,x,y,color) {
   $('status').textContent = text;
 }
 
+function wavesPerLevel() {
+  return level<5 ? 3 : 5;
+}
+
+function commanderWave() {
+  return waveInLevel===wavesPerLevel();
+}
+
 function beginWave() {
+  if (commanderWave()) {
+    level++;
+    waveInLevel = 0;
+  }
   wave++;
+  waveInLevel++;
+  waveSize = commanderWave() ? 1 : wave===2 ? solarWaveTwo.length : Math.min(9+wave*2,27);
   spawned = intermission = nextSpawn = 0;
-  level = Math.ceil(wave/3);
+  // Keep movement and firing rates dodgeable in Encore; hull strength keeps growing.
+  pressure = Math.min(level-1,12);
   encore = Math.floor((level-1)/stages.length);
   stage = stages[(level-1)%stages.length];
   backdrop.style.filter = stage.filter;
-  intro = wave%3===1 && wave>1 ? 2.2 : 0;
+  intro = waveInLevel===1 && level>1 ? 2.2 : 0;
   if (intro) {
     shots.length = 0;
     $('status').textContent = `${encore ? `Encore ${encore}, ` : ''}Level ${level}: ${stage.name}`;
   } else {
-    notice(wave===1 ? stage.name : wave%3 ? 'WAVE  2' : `COMMANDER  ${level}`,W/2,H*.4,wave%3 ? stage.color : stage.ink.f);
+    const label = wave===1 ? stage.name : commanderWave() ? `COMMANDER  ${level}` : `WAVE  ${waveInLevel}`;
+    notice(label,W/2,H*.4,commanderWave() ? stage.ink.f : stage.color);
   }
   tone(220,880,.32,.045,'triangle');
 }
@@ -707,26 +786,42 @@ const solarWaveTwo = [
   {lane:2}, {lane:0}
 ];
 
+function fighterFormation() {
+  if (wave===2) return solarWaveTwo[spawned];
+  if (waveInLevel===3) {
+    // Alternate wide and narrow pairs, then send the last fighter down the middle.
+    const lane = [2,-2,-1,1][spawned%4];
+    return {lane:spawned===waveSize-1 ? 0 : lane, wing:spawned%4===0, delay:spawned%2 ? .5 : .14};
+  }
+  if (waveInLevel===4) {
+    const center = [-1,1,0][Math.floor(spawned/3)%3];
+    const slot = spawned%3;
+    return {lane:center+[0,-1,1][slot], wing:slot===0, delay:slot===2 ? .66 : .15};
+  }
+  return null;
+}
+
 function spawn() {
-  const boss = wave%3===0;
+  const boss = commanderWave();
   const opening = wave===1 && spawned===0;
   const centerScout = wave===1 && spawned===1;
-  const formation = wave===2 ? solarWaveTwo[spawned] : null;
+  const formation = boss ? null : fighterFormation();
   const wing = formation ? !!formation.wing : !boss && (spawned+wave)%4===0;
   let lane = [0,-1,1,-2,2,0,2,-2,1,-1][spawned%10]*(wave%2 ? 1 : -1);
   // Keep the first aimed shot out of the center scout's pickup path.
   if (opening) lane = -1;
   if (centerScout) lane = 0;
   if (formation) lane = formation.lane;
-  const home = stage===stages[1] && !boss ? (spawned%2 ? W-64 : 64) : W/2+lane*84;
-  const hp = boss ? 72+wave*10 : wing ? 4+Math.floor(wave/4) : 1+Math.floor(wave/4);
-  let cooldown = boss ? 1.6 : 1.15+Math.random()*.55;
+  const home = stage===stages[1] && !boss && !formation ? (spawned%2 ? W-64 : 64) : W/2+lane*84;
+  const hp = boss ? 102+30*(level-1) : (wing ? 4 : 1)+(level-1);
+  const speed = pressure*10+(boss ? 135 : (wing ? 78 : 110)+Math.min(waveInLevel,2)*6);
+  let cooldown = boss ? 1.6 : (1.15+Math.random()*.55)/(1+pressure*.06);
   if (opening) cooldown = .75;
-  if (formation) cooldown = spawned%2 ? 1.65 : 1.15;
+  if (wave===2) cooldown = spawned%2 ? 1.65 : 1.15;
   if (boss && stage===stages[0]) cooldown = 1.1;
   enemies.push({x:home,home,y:boss ? -55 : -24, age:0, boss, wing, opening, hp, max:hp, flash:0,lock:0,
     r:boss ? 48 : wing ? 20 : 16, cooldown, fans:0, bias:0,
-    speed:(wing ? 78 : 110)+Math.min(wave*6,95), sway:spawned===0 || centerScout ? 0 : 18+Math.random()*28});
+    speed, sway:spawned===0 || centerScout ? 0 : 18+Math.random()*28});
   spawned++;
   nextSpawn = opening ? 1.65 : formation?.delay ?? Math.max(.32,.84-wave*.045);
 }
@@ -789,32 +884,32 @@ function guideRocket(s,dt) {
 
 function attack(e) {
   let aim = Math.atan2(player.x-e.x,player.y-e.y);
-  const speed = 142+Math.min(wave*9,115);
+  const speed = 142+pressure*14+(e.boss ? 3 : Math.min(waveInLevel,2))*9;
   let spread = e.boss ? 3 : e.wing ? 1 : 0;
   let spacing = .24;
   if (stage===stages[0] && e.boss) {
     aim += e.bias*.36;
-    e.fans++;
     if (e.bias) e.bias *= -1;
   } else if (stage===stages[1]) {
     spacing = .16;
     if (e.boss) aim += Math.sin(e.age*3)*.35;
-  } else if (stage===stages[2]) {
-    if (e.boss) {
-      // Rotating rings leave a moving gap between consecutive volleys.
-      aim = e.age*.8;
-      spread = 6;
-      spacing = Math.PI*2/(spread*2+1);
-    } else if (!e.wing) {
-      aim = 0;
-      spread = 1;
-      spacing = .36;
-    }
+  } else if (e.boss && stage.ringEvery && e.fans%stage.ringEvery===0) {
+    // Void Crown alternates the Rift's rotating rings with aimed fans.
+    aim = e.age*.8;
+    spread = 6;
+    spacing = Math.PI*2/(spread*2+1);
+  } else if (stage===stages[2] && !e.wing) {
+    aim = 0;
+    spread = 1;
+    spacing = .36;
+  } else if (e.boss && stage.sweep) {
+    aim += stage.sweep(e);
   }
+  if (e.boss) e.fans++;
   for (let i=-spread;i<=spread;i++) {
     hazards.push({x:e.x,y:e.y+10,angle:aim+i*spacing,speed,age:0});
   }
-  e.cooldown = e.opening ? Infinity : e.boss ? Math.max(.58,1.15-wave*.032) : 1.92;
+  e.cooldown = e.opening ? Infinity : e.boss ? 1.054-pressure*.045 : 1.92-pressure*.08;
   // Leave a recovery beat after each left-right pair to line up the next pass.
   if (e.bias===-1) e.cooldown *= 1.5;
 }
@@ -982,7 +1077,7 @@ function movePlayer(dt) {
   player.invincible = Math.max(0,player.invincible-dt);
   player.cooldown -= dt;
   player.rocketCooldown -= dt;
-  if (player.cooldown<=0 && !intro && !(wave%3===0 && intermission)) fire();
+  if (player.cooldown<=0 && !intro && !(commanderWave() && intermission)) fire();
   if (player.rockets && player.rocketCooldown<=0) launchRocket();
 }
 
@@ -1014,18 +1109,18 @@ function update(dt) {
   elapsed += dt;
   intro = Math.max(0,intro-dt);
   movePlayer(dt);
-  const total = wave===2 ? solarWaveTwo.length : wave%3 ? Math.min(9+wave*2,27) : 1;
   nextSpawn -= dt;
-  if (!intro && spawned<total && nextSpawn<=0) spawn();
+  if (!intro && spawned<waveSize && nextSpawn<=0) spawn();
   for (const e of enemies) {
     e.age += dt;
     e.flash -= dt;
     e.lock = Math.max(0,e.lock-dt);
     e.cooldown -= dt;
     if (e.boss) {
-      const dive = stage===stages[1] ? 110*Math.sin(e.age*1.4)**2 : 0;
-      e.y = Math.min(112+dive,e.y+135*dt);
-      e.x = W/2+Math.sin(e.age*1.4)*154;
+      const sweep = Math.sin(e.age*(1.4+pressure*.065));
+      const dive = stage===stages[1] ? 110*sweep**2 : 0;
+      e.y = Math.min(112+dive,e.y+e.speed*dt);
+      e.x = W/2+sweep*154;
       if (stage===stages[0] && !e.bias && e.fans && (e.hp<=e.max*.6 || e.fans>=4)) {
         e.bias = -1;
         e.cooldown = .75;
@@ -1095,7 +1190,7 @@ function update(dt) {
   drops = drops.filter(item => item.y<H+18);
   particles = particles.filter(p => p.life>0);
   notices = notices.filter(n => n.life>0);
-  if (spawned===total && !enemies.length) {
+  if (spawned===waveSize && !enemies.length) {
     intermission += dt;
     if (intermission>1.5) beginWave();
   }
@@ -1166,14 +1261,143 @@ function volcanicSky(time) {
   }
 }
 
+// Stagger mirrored scenery along the edges, leaving the middle clear for shots.
+function scrollBanks(time,draw) {
+  for (let side=0;side<2;side++) {
+    for (let i=0;i<10;i++) {
+      const depth = i%2;
+      const y = (i*120+side*65+time*(depth ? 64 : 32))%1200-220;
+      const size = (depth ? .82 : 1.05)+(i*7+side*3)%5*.06;
+      ctx.save();
+      ctx.translate(side ? W : 0,y);
+      ctx.scale(side ? -size : size,size);
+      draw(i+side);
+      ctx.restore();
+    }
+  }
+}
+
+function canopy(time) {
+  scrollBanks(time,i => {
+    polygon(ctx,'#075341',[0,-140,29,-70,17,10,42,130,0,140]);
+    for (let j=0;j<5;j++) {
+      ctx.save();
+      ctx.rotate((j-2)*.56+.15*Math.sin(i));
+      polygon(ctx,'#09835a',[0,0,32,-32,84,-23,125,3,68,23,27,19]);
+      polygon(ctx,'#45d78c',[0,0,32,-32,84,-23,125,3,63,-8]);
+      polygon(ctx,'#9af78b',[17,-4,91,-6,38,0]);
+      ctx.restore();
+    }
+  });
+}
+
+function dunes(time) {
+  glow(ctx,350,153,145,'#ffaa39cc');
+  ctx.fillStyle = '#ffcf74';
+  ctx.beginPath(); ctx.arc(350,153,64,0,Math.PI*2); ctx.fill();
+  scrollBanks(time,i => {
+    polygon(ctx,'#8f432e',[0,-109,52,-40,137,4,46,45,0,121]);
+    polygon(ctx,'#ffae47',[0,-109,52,-40,137,4,63,-17,0,-64]);
+    polygon(ctx,'#e67732',[0,27,51,4,137,4,46,20,0,52]);
+    if (i%3) return;
+    polygon(ctx,'#572c35',[7,5,55,-66,108,5]);
+    polygon(ctx,'#ffce70',[7,5,55,-66,45,5]);
+  });
+}
+
+function reef(time) {
+  scrollBanks(time,i => {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = i%2 ? '#f56289' : '#21babb';
+    for (let j=0;j<4;j++) {
+      const x = 24+j*23, y = -52+Math.sin(i+j*4)*42;
+      ctx.lineWidth = 10-j;
+      ctx.beginPath();
+      ctx.moveTo(0,83); ctx.lineTo(x,12); ctx.lineTo(x,y);
+      ctx.moveTo(x,y+25); ctx.lineTo(x+13,y+11); ctx.lineTo(x+13,y-5);
+      ctx.stroke();
+    }
+  });
+  ctx.strokeStyle = '#83eaff';
+  for (let i=0;i<36;i++) {
+    ctx.beginPath();
+    ctx.arc((i*71)%W,H+12-(i*137+time*35)%(H+24),3+i%9,0,Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+function fen(time) {
+  scrollBanks(time,i => {
+    ctx.translate(44+(i*7)%34,0);
+    ctx.rotate(.24*Math.sin(i));
+    polygon(ctx,'#8848a1',[-11,0,-6,50,-50,112,12,65,8,0]);
+    glow(ctx,0,0,90,'#df42ffc9');
+    polygon(ctx,'#c54beb',[-68,0,-36,-37,0,-51,39,-38,68,0,0,13]);
+    polygon(ctx,'#ff9de5',[-68,0,0,-9,68,0,0,13]);
+    ctx.fillStyle = '#ffcbff';
+    for (let j=-1;j<=1;j++) ctx.fillRect(j*28-5,-35+j*j*8,10,7);
+  });
+}
+
+function storm(time) {
+  scrollBanks(time,i => {
+    if (i%2) polygon(ctx,'#b2eaff',[33,0,128,52,95,54,153,120,62,44,96,41]);
+    for (let j=0;j<4;j++) {
+      ctx.fillStyle = j%2 ? '#364a99' : '#516cc3';
+      ctx.beginPath();
+      ctx.arc(j*21,Math.sin(i+j)*32,66-j*8,0,Math.PI*2);
+      ctx.fill();
+    }
+  });
+  ctx.strokeStyle = '#92baff88';
+  ctx.beginPath();
+  for (let i=0;i<65;i++) {
+    const x = i*173%W, y = (i*81+time*205)%(H+42)-21;
+    ctx.moveTo(x,y); ctx.lineTo(x-9,y+21);
+  }
+  ctx.stroke();
+}
+
+function city(time) {
+  scrollBanks(time,i => {
+    const w = 58+(i*37)%67;
+    ctx.fillStyle = '#471743'; ctx.fillRect(0,-98,w,200);
+    ctx.fillStyle = '#210f30'; ctx.fillRect(0,-88,w-10,190);
+    ctx.fillStyle = '#fe4a95'; ctx.fillRect(w-10,-98,3,200);
+    ctx.fillRect(w-39,-117,4,29);
+    for (let j=0;j<9;j++) {
+      ctx.fillStyle = (j+i)%3 ? '#be397a' : '#ffac70';
+      ctx.fillRect(w-36,j*18-74,16,6);
+      ctx.fillRect(w-54,j*18-74,12,6);
+    }
+  });
+}
+
+function voidSky(time) {
+  ctx.translate(W/2,213);
+  ctx.rotate(-.35);
+  glow(ctx,0,0,235,'#9e57ff');
+  ctx.lineWidth = 3;
+  for (let i=0;i<14;i++) {
+    const angle = i*2.4+time*(.2+i*.04);
+    ctx.strokeStyle = i%3 ? '#ae62ff' : '#ffd4ff';
+    ctx.beginPath();
+    ctx.ellipse(0,0,94+i*15,24+i*4,0,angle,angle+Math.PI*1.45);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#020115';
+  ctx.strokeStyle = '#ffe5fd';
+  ctx.beginPath(); ctx.arc(0,0,85,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0,0,183,36,0,0,Math.PI); ctx.stroke();
+}
+
 function stageSky() {
   const time = reduced.matches ? 0 : elapsed;
   glow(ctx,W*.72,180,370,stage.light+'77');
   glow(ctx,W*.16,550,270,stage.light+'55');
   ctx.save();
   ctx.globalAlpha = .46;
-  if (stage===stages[2]) volcanicSky(time);
-  else canyon(time,stage===stages[1]);
+  stage.scenery(time);
   ctx.restore();
   const shade = ctx.createLinearGradient(0,0,W,0);
   shade.addColorStop(0,'#05042000'); shade.addColorStop(.32,'#05042077');
@@ -1273,7 +1497,7 @@ function field() {
     ctx.globalAlpha = Math.min(n.life*3,1);
     text(n.text,n.x,n.y,22,n.color,'center');
   }
-  if (level===stages.length && wave%3===0 && intermission) {
+  if (level===stages.length && commanderWave() && intermission) {
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#100723e6';
     ctx.fillRect(47,206,W-94,62);
@@ -1282,7 +1506,7 @@ function field() {
   ctx.restore();
   text(digits(score),14,-16,26,'white');
   text(`${level} / ${stage.name}`,W/2,-28,18,stage.color,'center');
-  const waveLabel = wave%3 ? `WAVE ${wave%3}/3` : 'COMMANDER';
+  const waveLabel = commanderWave() ? 'COMMANDER' : `WAVE ${waveInLevel}/${wavesPerLevel()}`;
   text(encore ? `ENCORE ${encore} / ${waveLabel}` : waveLabel,W/2,-8,16,'white','center');
   for (let i=0;i<3;i++) {
     if (i>=player.lives) ctx.globalAlpha = .18;
