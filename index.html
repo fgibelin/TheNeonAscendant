@@ -2,7 +2,7 @@
 <!--
   THESIS: A playable arcade title screen, not a landing page about a game.
   OWN-WORLD: Faceted night mountains, a striped solar disc, pixel ships and twin ion trails.
-  STORY: Pilot the bright ship, dodge pink fire, intercept gold bolts to widen the volley.
+  STORY: Pilot the bright ship, dodge enemy fire, intercept gold bolts to widen the volley.
   FIRST VIEWPORT: A full-bleed valley frames the title, ship and launch control in one column.
   FORM: Vertical arcade cabinet, staged as a sunset flyover that darkens into the playfield.
 -->
@@ -173,7 +173,7 @@
     <h2 id="heading"></h2>
     <div id="guide" class="guide">
       <p><strong>Move</strong> with the arrow keys, WASD or drag. Hold <strong>Shift</strong> to slow down and see the exact circle you need to protect. Fire is automatic.</p>
-      <p><strong>Dodge</strong> ships and pink shots. Three hits end your run. Beat the commander on wave 3 to reach the next level with both weapons intact.</p>
+      <p><strong>Dodge</strong> ships, pink sunbursts, accelerating ice shards and curving fireballs. Three hits end your run. Beat the commander on wave 3 to reach the next level with both weapons intact.</p>
       <p><b>Gold bolts</b> add shots and speed up your gun. At gun rank 5, they restore a life or give extra points.</p>
       <p><b class="rockets">Green rockets</b> unlock homing fire. Brackets mark each new target. Collect up to three to launch faster, then earn extra points.</p>
       <p><strong>P / Esc</strong> pauses or resumes. <strong>M</strong> toggles sound.</p>
@@ -191,11 +191,6 @@ const backdrop = $('scenery'), sky = backdrop.getContext('2d');
 const cyan = '#52fff5', pink = '#ff397f', gold = '#ffe071', lime = '#93ff59';
 const W = 480, H = 760;
 const hitRadius = 7, bulletRadius = 5, shipSize = 1.65;
-const stages = [
-  {name:'SOLAR VALE', color:cyan, sky:'#080620', light:'#481579', filter:'none'},
-  {name:'FROST SPIRES', color:'#80dcff', sky:'#03152b', light:'#096591', filter:'hue-rotate(-80deg)'},
-  {name:'EMBER RIFT', color:'#ff985e', sky:'#20081e', light:'#9d2d24', filter:'hue-rotate(65deg)'}
-];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const digits = n => String(n).padStart(6, '0');
@@ -462,29 +457,72 @@ const shipArt = [
   'cbbbcwwbbpw','wbccwwbbppwc','wbcbwwbppwwcb','cbbwwbbwwwccbb',
   'bdcwbbwwccbbbd','bdcbbccbbdd  d',' dd bbdd','    cc'
 ];
-const scoutArt = [
-  '       f','      ff','f    ffp','ff  fppr','prrfpppr','prppprr ',
-  'wwrrrff ','wgrrf pf','grrf   f','rf     r'
+// Each fleet shares its hull shading (d/a/b), highlights (h) and weapon glow (f).
+const stages = [
+  {
+    name:'SOLAR VALE', color:cyan, sky:'#080620', light:'#481579', filter:'none',
+    ink:{d:'#44105f',a:'#a81967',b:'#ff614e',h:'#ffdb70',f:pink,w:'#fffbd9'},
+    scout:[
+      '       h','      hb','b    hbf','hb  hbfa','ffbbffad','aaffaad',
+      'whdaabbh','hbdafad','fad  f','bd'
+    ],
+    wing:[
+      '  h      h','  bh    hb','b bbh  hbf','hbdfbhhbfa','ffbdfbffaa',
+      'aaaffaaad','hhdaabbbbh','wwhaaffad','hhbda  f','bfa  b',' a'
+    ],
+    boss:[
+      'h','b    h','fb  hb       h','afbbf   h   hb','daffad hb  hbf',
+      'hhbdaahbfhhbffa','bbbhdaffbffaad','fffbhaaaaddbbbh','wwwhfddhbbbffad',
+      'hhhbfaadfffadd','fffbhbbdaabbh','bbbhdaffad bf','hhbdf  bf   b',
+      'daf b   b',' f  h'
+    ]
+  },
+  {
+    name:'FROST SPIRES', color:'#80dcff', sky:'#03152b', light:'#096591', filter:'hue-rotate(-80deg)',
+    ink:{d:'#251865',a:'#4652cf',b:'#65b9ff',h:'#c1faff',f:'#ce69ff',w:'#ffffff'},
+    scout:[
+      '   h','  hb','  ba  h','hhad hb','bbadhba','aabbbad','fwdahb',
+      'wfd ab','hba  a','hb','b','h'
+    ],
+    wing:[
+      '     h','    hb  h',' h  ba hb',' bhhbadhb',' abbahbad','hhbaaabbd',
+      'bbadfdaah','wfdbwhd b','hbahba  a','ba ba','hb h',' b',' h'
+    ],
+    boss:[
+      '       h','      hb    h','  h  hba   hb','  bhhbad  hba','h bbbad  hbba',
+      'bhbaadhhhbaad','abbddbbbaad hh','daahhaaddhhhbba','ffdbbdfdbbbaad',
+      'wwfda wfdahbbd','hwfad hbahba b','bhba  hbahb  h','aba   ba b',
+      'hb    h  h','ba','h'
+    ]
+  },
+  {
+    name:'EMBER RIFT', color:'#ff985e', sky:'#20081e', light:'#9d2d24', filter:'hue-rotate(65deg)',
+    ink:{d:'#260f2e',a:'#73314b',b:'#ed4232',h:'#ffdb54',f:'#ff812b',w:'#fffbd7'},
+    scout:[
+      '     b','b    fb','ab  baf','daabaaab','fbdaafad','hfdafdda',
+      'wfdba ab','hbdad  f','bad b  h',' d  f'
+    ],
+    wing:[
+      '    b   f',' b  fb  b',' bbaab ba','baaaabbaa','dfadfadhab','bdfaddaaad',
+      'hbdafdbbda','wfdabdad b','hbdad ba f','bad   ab h',' b    b','      f'
+    ],
+    boss:[
+      '          f','   b     fb','  fbb   fba',' baba  baaa b','bbaabbbdaabafb',
+      'aadfaadaffdaaa','dddfbaafdaabdab','ffbdabbdahfdaab','hhfbdaadhwbdafd',
+      'wwhfdafddbdafda','hhfbdaafd daadb','ffbdaabda  adb','dddaab b   ab',
+      'bffbd  f   bf',' aa   f    h','      h'
+    ]
+  }
 ];
-const wingArt = [
-  'f        v','pf    v vv','pff  vvvpv','ppffvpppvv','rrppppvvv ',
-  'wwrrvvv ff','gwwrvv  pf','pgrrv   pp','rprv     p',' rr'
-];
-const bossArt = [
-  '   v        v','  vvv      vvv','  vvvv    vvvpv',' vvvvpvvvvvpppv','vpppppvvvpppvvv',
-  'ppppvvvvppvvrrv','rrrvvvppvvrrrvv','vvrrrppprrrvvvp','gwwvrrrvvvvpppp',
-  'ggwwrrrrppppvvp','rggwrrppvvvrv r','prrrppv  vrr  r','vpppv   vrv',' vvv    rv','  v'
-];
-const ink = { w:'#ffffff', c:'#56ffff', b:'#2874ff', d:'#171152', v:'#8128e3', p:'#ff44cd',
-  r:'#a80960', f:'#ff326c', g:'#ffdc78' };
-function sprite(art, unit, x, y, flash = false) {
+const ink = {w:'#ffffff',c:'#56ffff',b:'#2874ff',d:'#171152',v:'#8128e3',p:'#ff44cd'};
+function sprite(art, unit, x, y, palette = ink, flash = false) {
   ctx.save(); ctx.translate(Math.round(x),Math.round(y)); ctx.scale(unit,unit);
   for (let side=0;side<2;side++) {
     ctx.scale(-1,1);
     art.forEach((row,j) => {
       for (let i=0;i<row.length;i++) {
         if (row[i]===' ') continue;
-        ctx.fillStyle = flash ? 'white' : ink[row[i]];
+        ctx.fillStyle = flash ? 'white' : palette[row[i]];
         ctx.fillRect(i,j-art.length/2,1.03,1.03);
       }
     });
@@ -586,6 +624,7 @@ function drawLock(e) {
 }
 
 function menu(time) {
+  const solar = stages[0];
   const size = Math.min(width*.98,height*.78);
   const x = width/2, y = height*.548+Math.sin(time*2)*height*.004;
   const logoY = Math.max(height*.094, height>500 ? 72 : 36) + Math.max(0,height*.32-size*760/1800)*.62;
@@ -595,15 +634,16 @@ function menu(time) {
   for (const side of [-1,1]) {
     const ex = x+side*distance;
     const ey = height*.46+Math.sin(time*2+side)*unit;
-    glow(ctx,ex,ey,unit*12,'#fb208e88');
-    sprite(scoutArt,unit*.85,ex,ey);
-    sprite(wingArt,unit*.58,x+side*distance*.67,ey+height*.066);
-    ctx.fillStyle = '#ffcee9';
-    ctx.shadowColor = pink; ctx.shadowBlur = 8;
+    glow(ctx,ex,ey,unit*12,solar.ink.f+'88');
+    sprite(solar.scout,unit*.85,ex,ey,solar.ink);
+    sprite(solar.wing,unit*.58,x+side*distance*.67,ey+height*.066,solar.ink);
+    ctx.save();
+    ctx.translate(ex,ey);
+    ctx.scale(unit*.2,unit*.2);
     for (let j=0; j<2; j++) {
-      ctx.fillRect(ex-side*j*unit*2,ey+unit*(7+j*5),unit*.85,unit*2.2);
+      drawHazard({x:-side*j*10,y:35+j*25,angle:0},solar);
     }
-    ctx.shadowBlur = 0;
+    ctx.restore();
   }
   ship(x,y,unit,time,1);
 }
@@ -637,7 +677,7 @@ function beginWave() {
     shots.length = 0;
     $('status').textContent = `Level ${level}: ${stage.name}`;
   } else {
-    notice(wave===1 ? stage.name : wave%3 ? 'WAVE  2' : `COMMANDER  ${level}`,W/2,H*.4,wave%3 ? stage.color : pink);
+    notice(wave===1 ? stage.name : wave%3 ? 'WAVE  2' : `COMMANDER  ${level}`,W/2,H*.4,wave%3 ? stage.color : stage.ink.f);
   }
   tone(220,880,.32,.045,'triangle');
 }
@@ -732,10 +772,48 @@ function attack(e) {
     }
   }
   for (let i=-spread;i<=spread;i++) {
-    const a = aim+i*spacing;
-    hazards.push({x:e.x,y:e.y+10,vx:Math.sin(a)*speed,vy:Math.cos(a)*speed});
+    hazards.push({x:e.x,y:e.y+10,angle:aim+i*spacing,speed,age:0});
   }
   e.cooldown = e.boss ? Math.max(.58,1.15-wave*.032) : 1.92;
+}
+
+function moveHazard(h,dt) {
+  h.age += dt;
+  let speed = h.speed;
+  if (stage===stages[1]) {
+    speed *= .55+.65*Math.min(1,h.age/.85);
+  } else if (stage===stages[2]) {
+    // Bend each volley together so the gaps in a commander's ring stay open.
+    h.angle += .6*Math.max(0,1-h.age)*dt;
+  }
+  h.x += Math.sin(h.angle)*speed*dt;
+  h.y += Math.cos(h.angle)*speed*dt;
+}
+
+function drawHazard(h,world) {
+  const {f:fire,w:core,h:highlight} = world.ink;
+  ctx.save();
+  ctx.translate(h.x,h.y);
+  ctx.rotate(-h.angle);
+  glow(ctx,0,0,16,fire+'ee');
+  if (world===stages[1]) {
+    polygon(ctx,fire,[0,-10,6,0,0,8,-6,0]);
+    polygon(ctx,highlight,[0,-7,0,6,-4,0]);
+    polygon(ctx,core,[0,-7,4,0,0,6]);
+  } else {
+    if (world===stages[2]) {
+      polygon(ctx,'#ff3d21bb',[-5,0,-6,-11,-2,-7,0,-19,3,-8,5,-13,5,0]);
+      polygon(ctx,highlight,[-3,0,0,-11,3,0]);
+    } else {
+      ctx.fillStyle = highlight;
+      ctx.fillRect(-1,-8,2,16);
+      ctx.fillRect(-8,-1,16,2);
+    }
+    ctx.fillStyle = fire;
+    ctx.beginPath(); ctx.arc(0,0,bulletRadius,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = core; ctx.fillRect(-2.5,-2.5,5,5);
+  }
+  ctx.restore();
 }
 
 function burst(x,y,color,count,source) {
@@ -858,8 +936,8 @@ function hitEnemy(e,shot) {
   if (e.hp>0) return;
   kills++;
   score += e.boss ? 2500 : e.wing ? 250 : 100;
-  burst(e.x,e.y,pink,e.boss ? 70 : 18,shot);
-  burst(e.x,e.y,gold,8,shot);
+  burst(e.x,e.y,stage.ink.f,e.boss ? 70 : 18,shot);
+  burst(e.x,e.y,stage.ink.h,8,shot);
   tone(145,38,.21,.038,'sawtooth');
   const rocket = kills%5===2;
   if (rocket || kills%5===1 || e.boss) drops.push({x:e.x,y:Math.max(16,e.y),rocket});
@@ -917,7 +995,7 @@ function update(dt) {
     }
   }
   for (const h of hazards) {
-    h.x += h.vx*dt; h.y += h.vy*dt;
+    moveHazard(h,dt);
     if (near(h,player,hitRadius+bulletRadius)) {
       h.y = H+50;
       damage();
@@ -1093,12 +1171,12 @@ function field() {
     ctx.fillStyle = 'white'; ctx.fillRect(s.x-1,s.y-10,2,10);
   }
   for (const e of enemies) {
-    glow(ctx,e.x,e.y,e.r*2.2,'#ff145e66');
-    sprite(e.boss ? bossArt : e.wing ? wingArt : scoutArt,e.boss ? 4 : 2.4,e.x,e.y,e.flash>0);
+    glow(ctx,e.x,e.y,e.r*2.2,stage.ink.f+'66');
+    sprite(e.boss ? stage.boss : e.wing ? stage.wing : stage.scout,e.boss ? 4 : 2.4,e.x,e.y,stage.ink,e.flash>0);
     if (e.lock>0) drawLock(e);
     if (e.boss) {
-      ctx.fillStyle = '#521452'; ctx.fillRect(45,12,W-90,6);
-      ctx.fillStyle = pink; ctx.fillRect(45,12,(W-90)*e.hp/e.max,6);
+      ctx.fillStyle = stage.ink.d; ctx.fillRect(45,12,W-90,6);
+      ctx.fillStyle = stage.ink.f; ctx.fillRect(45,12,(W-90)*e.hp/e.max,6);
     }
   }
   drawSparks();
@@ -1122,11 +1200,7 @@ function field() {
       ctx.fillStyle = cyan; ctx.fillRect(player.x-2,player.y-2,4,4);
     }
   }
-  for (const h of hazards) {
-    glow(ctx,h.x,h.y,16,'#ff2058f0');
-    ctx.fillStyle = pink; ctx.beginPath(); ctx.arc(h.x,h.y,bulletRadius,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff5c3'; ctx.fillRect(h.x-2.5,h.y-2.5,5,5);
-  }
+  for (const h of hazards) drawHazard(h,stage);
   for (const n of notices) {
     ctx.globalAlpha = Math.min(n.life*3,1);
     text(n.text,n.x,n.y,22,n.color,'center');

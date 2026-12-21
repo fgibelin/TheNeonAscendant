@@ -6,15 +6,15 @@ Select **Start Game** or press **Enter**. Steer with **WASD**, the **arrow keys*
 
 Hold **Shift** to slow down for tight gaps. The white circle shows the exact part of your ship that takes damage. The ship banks as you turn, but stops moving as soon as you release the keys or drag. To freeze the scrolling scenery and suppress banking and impact effects, enable reduced motion in your system settings.
 
-Destroy incoming ships and dodge pink shots. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
+Destroy incoming ships and dodge enemy fire. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
 
 ## Levels
 
 Each level has two waves of fighters and a commander on wave 3. Defeat the commander to advance with your score, remaining lives, and both weapon upgrades. After the third level, the routes repeat with tougher enemies.
 
-1. **Solar Vale** - Dodge aimed fire from swaying fighters and the commander's wide volleys.
-2. **Frost Spires** - Fighters cross the ice canyon from opposite sides. Watch for the commander's dives and narrow bursts.
-3. **Ember Rift** - Ships surge forward and scatter shots. Slip through gaps in the commander's rotating rings.
+1. **Solar Vale** - Gold-tipped fighters sway and aim pink sunbursts at you. The sun-crowned commander fires wide fans of them.
+2. **Frost Spires** - Crystal fighters cross the canyon from opposite sides. Their violet-edged ice shards start slowly, then accelerate. Watch for the diving commander's narrow bursts.
+3. **Ember Rift** - Lava-veined ships surge forward and scatter curving fireballs. Follow the gaps in the horned commander's rotating rings.
 
 ## Weapon bonuses
 
