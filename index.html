@@ -179,8 +179,8 @@
     <h2 id="heading" tabindex="-1"></h2>
     <div id="guide" class="guide">
       <p><strong>Move</strong> with arrows, WASD or drag. Fire is automatic. Hold <strong>Shift</strong> to slow down and see your hitbox.</p>
-      <p><strong>Dodge</strong> ships and bright shots. Three hits end your run. Solar arrows warn of aimed fire and show which way the commander's fan will lean.</p>
-      <p>Beat the commander on wave 3 (wave 5 from level 5 onward) to advance with your upgrades. Clear all 10 levels for <strong>Encore</strong>.</p>
+      <p><strong>Dodge</strong> ships and shots. Each hit costs one gun rank, down to rank 1. Three hits end your run. Solar arrows warn of aimed fire and fan direction.</p>
+      <p>Beat the commander on wave 3 (wave 5 from level 5 onward). Enemies fire more often each level. Clear all 10 levels for <strong>Encore</strong>.</p>
       <p><b>Gold bolts</b> add shots and speed up your gun. At gun rank 5, they restore a life or give extra points.</p>
       <p><b class="rockets">Green rockets</b> add homing fire. Brackets mark targets. Collect three for max speed, then earn points.</p>
       <p><strong>P / Esc</strong> pauses or resumes. <strong>M</strong> toggles sound.</p>
@@ -207,7 +207,7 @@ let width, height, scale, left, topEdge, density, logo, stars;
 let mode = 'title', clock = 0, lastFrame = 0, drag = null;
 let player, enemies, shots, hazards, drops, particles, notices, impacts, ripple;
 let score, wave, waveSize, elapsed, nextSpawn, spawned, kills, intermission;
-let level, waveInLevel, stage, intro, encore, pressure;
+let level, waveInLevel, stage, intro, encore, pressure, enemyFireRate;
 let best = 0, sound = true, audio;
 let alwaysShowHitbox = false;
 try {
@@ -761,8 +761,10 @@ function beginWave() {
   waveInLevel++;
   waveSize = commanderWave() ? 1 : wave===2 ? solarWaveTwo.length : Math.min(9+wave*2,27);
   spawned = intermission = nextSpawn = 0;
-  // Keep movement and firing rates dodgeable in Encore; hull strength keeps growing.
-  pressure = Math.min(level-1,12);
+  // Movement speed caps at level 13, but fire rate keeps climbing toward 3x in Encore.
+  const cleared = level-1;
+  pressure = Math.min(cleared,12);
+  enemyFireRate = 1+2*cleared/(12+cleared);
   encore = Math.floor((level-1)/stages.length);
   stage = stages[(level-1)%stages.length];
   backdrop.style.filter = stage.filter;
@@ -815,10 +817,9 @@ function spawn() {
   const home = stage===stages[1] && !boss && !formation ? (spawned%2 ? W-64 : 64) : W/2+lane*84;
   const hp = boss ? 102+30*(level-1) : (wing ? 4 : 1)+(level-1);
   const speed = pressure*10+(boss ? 135 : (wing ? 78 : 110)+Math.min(waveInLevel,2)*6);
-  let cooldown = boss ? 1.6 : (1.15+Math.random()*.55)/(1+pressure*.06);
+  let cooldown = (boss ? 1.1 : 1.15+Math.random()*.55)/enemyFireRate;
   if (opening) cooldown = .75;
   if (wave===2) cooldown = spawned%2 ? 1.65 : 1.15;
-  if (boss && stage===stages[0]) cooldown = 1.1;
   enemies.push({x:home,home,y:boss ? -55 : -24, age:0, boss, wing, opening, hp, max:hp, flash:0,lock:0,
     r:boss ? 48 : wing ? 20 : 16, cooldown, fans:0, bias:0,
     speed, sway:spawned===0 || centerScout ? 0 : 18+Math.random()*28});
@@ -909,7 +910,7 @@ function attack(e) {
   for (let i=-spread;i<=spread;i++) {
     hazards.push({x:e.x,y:e.y+10,angle:aim+i*spacing,speed,age:0});
   }
-  e.cooldown = e.opening ? Infinity : e.boss ? 1.054-pressure*.045 : 1.92-pressure*.08;
+  e.cooldown = e.opening ? Infinity : (e.boss ? 1.054 : 1.92)/enemyFireRate;
   // Leave a recovery beat after each left-right pair to line up the next pass.
   if (e.bias===-1) e.cooldown *= 1.5;
 }
@@ -1007,10 +1008,11 @@ function drawSparks() {
 function damage() {
   if (player.invincible>0) return;
   player.lives--;
+  player.level = Math.max(1,player.level-1);
   player.invincible = 1.65;
   burst(player.x,player.y,pink,28);
   tone(200,32,.4,.08,'sawtooth');
-  $('status').textContent = `${player.lives} lives left`;
+  $('status').textContent = `${player.lives} lives left, gun rank ${player.level}`;
   if (!player.lives) {
     const difference = score-best;
     if (score>best) {
@@ -1123,7 +1125,7 @@ function update(dt) {
       e.x = W/2+sweep*154;
       if (stage===stages[0] && !e.bias && e.fans && (e.hp<=e.max*.6 || e.fans>=4)) {
         e.bias = -1;
-        e.cooldown = .75;
+        e.cooldown = .75/enemyFireRate;
         $('status').textContent = 'Solar commander phase two: alternating fans';
       }
     } else {

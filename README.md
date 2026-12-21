@@ -8,11 +8,11 @@ Hold **Shift** to slow down for tight gaps. The white circle shows the exact par
 
 The ship banks as you turn, but stops moving as soon as you release the keys or drag. To freeze the scrolling scenery and suppress banking and impact effects, enable reduced motion in your system settings.
 
-Destroy incoming ships and dodge enemy fire. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
+Destroy incoming ships and dodge enemy fire. Each hit costs one life and one gun rank, down to rank 1. Rockets keep their rank. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
 
 ## Levels
 
-Levels 1–4 have three waves each. From level 5 onward, each level has five waves. The commander always appears in the last wave. Defeat it to advance with your score, remaining lives, and both weapon upgrades. Each level brings faster ships, quicker and more frequent shots, and tougher hulls.
+Levels 1–4 have three waves each. From level 5 onward, each level has five waves. The commander always appears in the last wave. Defeat it to advance with your score, remaining lives, and current weapon ranks. Ships and shots get faster up to level 13. Enemies fire more often and gain tougher hulls every level, even in Encore.
 
 Starting at level 5, watch both sides for mirrored pairs in wave 3. In wave 4, two scouts flank each heavy ship.
 
