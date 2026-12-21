@@ -4,6 +4,8 @@ Open [index.html](index.html) in a modern browser to play. The game runs offline
 
 Select **Start Game** or press **Enter**. Steer with **WASD**, the **arrow keys**, or by dragging with a finger or mouse. Drag anywhere on the field; your ship moves relative to the drag so you can keep it in sight. It fires automatically.
 
+Hold **Shift** to slow down for tight gaps. The white circle shows the exact part of your ship that takes damage. The ship banks as you turn, but stops moving as soon as you release the keys or drag. To freeze the scrolling scenery and suppress banking and impact effects, enable reduced motion in your system settings.
+
 Destroy incoming ships and dodge pink shots. Three hits end the run. The cyan ring after a hit gives you a brief window to escape.
 
 ## Levels
@@ -17,7 +19,7 @@ Each level has two waves of fighters and a commander on wave 3. Defeat the comma
 ## Weapon bonuses
 
 - **Gold lightning diamonds** speed up the gun and add a shot per volley, from a single beam through twin beams to a five-shot spread. At gun rank 5, each bolt restores one missing life or gives 500 points at full health.
-- **Green rocket circles** add automatic guided rockets alongside the gun. Each rocket tracks a moving enemy or commander and hits as hard as four gun shots. A second and third pickup increase the launch rate. Further pickups give 500 points each.
+- **Green rocket circles** add automatic guided rockets alongside the gun. Green brackets briefly mark a new target. Rockets launch from alternating wings, accelerate into turns, and find a new target if the first one disappears. Each hit deals the damage of four gun shots. A second and third pickup increase the launch rate. Further pickups give 500 points each.
 
 The two meters below the playfield show your weapon ranks. A new run starts with the single gun and no rockets.
 
