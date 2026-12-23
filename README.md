@@ -12,7 +12,7 @@ Destroy incoming ships and dodge enemy fire. Each hit costs one life and one gun
 
 ## Levels
 
-Levels 1–4 have three waves each. From level 5 onward, each level has five waves. The commander always appears in the last wave. Defeat it to advance with your score, remaining lives, and current weapon ranks. Ships and shots get faster up to level 13. Enemies fire more often and gain tougher hulls every level, even in Encore.
+Levels 1–4 have three waves each. From level 5 onward, each level has five waves. The commander always appears in the last wave. Defeat it to advance with your score, remaining lives, and current weapon ranks. Enemy ships and their shots get faster up to level 13. From level 2 onward, enemies fire more often every level, with smaller increases in later levels. Fighters fire more volleys per pass as they speed up. Hulls get tougher every level, even in Encore.
 
 Starting at level 5, watch both sides for mirrored pairs in wave 3. In wave 4, two scouts flank each heavy ship.
 
@@ -33,7 +33,7 @@ Beat the Void Crown commander on level 10 to earn **Circuit Clear** after 42 wav
 
 The first kill drops a gold bolt. Every five kills after that, pickups alternate between green rockets and gold bolts. Commanders always drop a pickup, even between scheduled drops.
 
-- **Gold lightning diamonds** speed up the gun and add a shot per volley, from a single beam through twin beams to a five-shot spread. At gun rank 5, each bolt restores one missing life or gives 500 points at full health.
+- **Gold lightning diamonds** add a shot per volley, from a single beam through twin beams to a five-shot spread. Your gun fires every 0.21 seconds at every rank and level. At gun rank 5, each bolt restores one missing life or gives 500 points at full health.
 - **Green rocket circles** add automatic guided rockets alongside the gun. Green brackets briefly mark a new target. Rockets launch from alternating wings, accelerate into turns, and find a new target if the first one disappears. Each hit deals the damage of four gun shots. A second and third pickup increase the launch rate. Further pickups give 500 points each.
 
 The two meters below the playfield show your weapon ranks. A new run starts with the single gun and no rockets.
